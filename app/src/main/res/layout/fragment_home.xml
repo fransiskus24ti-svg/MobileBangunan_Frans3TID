@@ -75,6 +75,7 @@
             android:layout_width="0dp"
             android:layout_height="46dp"
             android:layout_marginTop="14dp"
+            android:layout_marginEnd="10dp"
             android:background="@drawable/bg_input"
             android:backgroundTint="#F1F5F9"
             android:drawableStart="@drawable/ic_search"
@@ -90,9 +91,33 @@
             android:textColor="#0F172A"
             android:textColorHint="#64748B"
             android:textSize="13sp"
-            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintEnd_toStartOf="@+id/btnScanQrHome"
             app:layout_constraintStart_toStartOf="parent"
             app:layout_constraintTop_toBottomOf="@+id/tvLocation" />
+
+        <!-- TOMBOL SCAN QR PRODUK -->
+        <com.google.android.material.card.MaterialCardView
+            android:id="@+id/btnScanQrHome"
+            android:layout_width="46dp"
+            android:layout_height="46dp"
+            android:clickable="true"
+            android:focusable="true"
+            app:cardBackgroundColor="#0038A8"
+            app:cardCornerRadius="12dp"
+            app:cardElevation="0dp"
+            app:layout_constraintBottom_toBottomOf="@+id/etSearch"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="@+id/etSearch"
+            app:strokeWidth="0dp">
+
+            <ImageView
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:contentDescription="Scan QR Code Produk"
+                android:src="@android:drawable/ic_menu_camera"
+                app:tint="#FFFFFF" />
+        </com.google.android.material.card.MaterialCardView>
     </androidx.constraintlayout.widget.ConstraintLayout>
 
     <!-- KONTEN UTAMA BISA DI-SCROLL -->
@@ -111,11 +136,12 @@
             android:paddingTop="18dp"
             android:paddingBottom="28dp">
 
-            <!-- BANNER PROMO MODERN (DESAIN VEKTOR BERSIH) -->
+            <!-- BANNER PROMO MODERN -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
-                android:layout_height="176dp"
+                android:layout_height="wrap_content"
                 android:layout_marginBottom="24dp"
+                android:minHeight="176dp"
                 app:cardBackgroundColor="#0038A8"
                 app:cardCornerRadius="18dp"
                 app:cardElevation="6dp"
@@ -123,9 +149,8 @@
 
                 <androidx.constraintlayout.widget.ConstraintLayout
                     android:layout_width="match_parent"
-                    android:layout_height="match_parent">
+                    android:layout_height="wrap_content">
 
-                    <!-- AKSEN LINGKARAN DEKORATIF -->
                     <View
                         android:layout_width="170dp"
                         android:layout_height="170dp"
@@ -152,7 +177,7 @@
                         android:layout_width="76dp"
                         android:layout_height="76dp"
                         android:layout_marginEnd="20dp"
-                        android:alpha="0.25"
+                        android:alpha="0.22"
                         android:src="@drawable/ic_cart"
                         app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
@@ -161,12 +186,14 @@
 
                     <LinearLayout
                         android:layout_width="0dp"
-                        android:layout_height="match_parent"
+                        android:layout_height="wrap_content"
                         android:gravity="center_vertical"
                         android:orientation="vertical"
                         android:padding="20dp"
+                        app:layout_constraintBottom_toBottomOf="parent"
                         app:layout_constraintEnd_toEndOf="parent"
-                        app:layout_constraintStart_toStartOf="parent">
+                        app:layout_constraintStart_toStartOf="parent"
+                        app:layout_constraintTop_toTopOf="parent">
 
                         <TextView
                             android:layout_width="wrap_content"
@@ -187,9 +214,10 @@
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="8dp"
-                            android:layout_marginEnd="56dp"
-                            android:fontFamily="@font/fraunces"
-                            android:text="Diskon Semen &amp; Baja Ringan s/d 25%"
+                            android:layout_marginEnd="24dp"
+                            android:fontFamily="sans-serif-black"
+                            android:lineSpacingExtra="2dp"
+                            android:text="Diskon Semen &amp; Baja\nRingan s/d 25%"
                             android:textColor="#FFFFFF"
                             android:textSize="18sp"
                             android:textStyle="bold" />
@@ -198,9 +226,9 @@
                             android:id="@+id/tvBannerSubtitle"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
+                            android:layout_marginTop="6dp"
                             android:fontFamily="sans-serif"
-                            android:text="Berlaku sampai 30 November 2026"
+                            android:text="Berlaku sampai 31 Januari 2027"
                             android:textColor="#BFDBFE"
                             android:textSize="12sp" />
 
@@ -208,7 +236,7 @@
                             android:id="@+id/btnKlaim"
                             android:layout_width="wrap_content"
                             android:layout_height="38dp"
-                            android:layout_marginTop="12dp"
+                            android:layout_marginTop="14dp"
                             android:fontFamily="sans-serif-medium"
                             android:insetTop="0dp"
                             android:insetBottom="0dp"
@@ -229,13 +257,13 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:fontFamily="@font/fraunces"
+                android:fontFamily="sans-serif-medium"
                 android:text="Layanan Konstruksi Cepat"
                 android:textColor="#0F172A"
-                android:textSize="17sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
-            <!-- MENU LAYANAN (3 KARTU PUTIH BERSIH) -->
+            <!-- MENU LAYANAN (3 KARTU PUTIH BERSIH - BISA DIKLIK) -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -243,12 +271,16 @@
                 android:orientation="horizontal"
                 android:weightSum="3">
 
-                <!-- Kartu 1 -->
+                <!-- Kartu 1: Kalkulator Material -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardKalkulator"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginEnd="6dp"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
@@ -290,12 +322,16 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Kartu 2 -->
+                <!-- Kartu 2: Pencarian Tukang -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardTukang"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="4dp"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
@@ -337,12 +373,16 @@
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
 
-                <!-- Kartu 3 -->
+                <!-- Kartu 3: Terhubung Bengkel -->
                 <com.google.android.material.card.MaterialCardView
+                    android:id="@+id/cardBengkel"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="6dp"
                     android:layout_weight="1"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:foreground="?attr/selectableItemBackground"
                     app:cardBackgroundColor="#FFFFFF"
                     app:cardCornerRadius="16dp"
                     app:cardElevation="2dp"
@@ -397,13 +437,14 @@
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:fontFamily="@font/fraunces"
+                    android:fontFamily="sans-serif-medium"
                     android:text="Kategori Material"
                     android:textColor="#0F172A"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
+                    android:id="@+id/tvSemuaKategori"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:fontFamily="sans-serif-medium"
@@ -421,7 +462,7 @@
                 android:nestedScrollingEnabled="false"
                 app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"
                 app:spanCount="4"
-                tools:itemCount="4"
+                tools:itemCount="8"
                 tools:listitem="@layout/item_kategori" />
 
             <!-- PROMO KILAT -->
@@ -435,10 +476,10 @@
                 <TextView
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:fontFamily="@font/fraunces"
+                    android:fontFamily="sans-serif-medium"
                     android:text="Promo Kilat Hari Ini"
                     android:textColor="#DC2626"
-                    android:textSize="17sp"
+                    android:textSize="16sp"
                     android:textStyle="bold" />
 
                 <TextView
@@ -471,10 +512,10 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="12dp"
-                android:fontFamily="@font/fraunces"
+                android:fontFamily="sans-serif-medium"
                 android:text="Rekomendasi Terlaris"
                 android:textColor="#0F172A"
-                android:textSize="17sp"
+                android:textSize="16sp"
                 android:textStyle="bold" />
 
             <androidx.recyclerview.widget.RecyclerView

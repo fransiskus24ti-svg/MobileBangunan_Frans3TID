@@ -2,6 +2,7 @@ package com.example.FrnsMobile_Bangunan.projek
 
 import android.graphics.Color
 import android.graphics.Typeface
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.view.Gravity
 import android.view.LayoutInflater
@@ -45,16 +46,34 @@ class KeranjangFragment : Fragment() {
                 return@setOnClickListener
             }
             Toast.makeText(requireContext(), "Pesanan berhasil dibuat!", Toast.LENGTH_SHORT).show()
-            val parentId = (view.parent as? ViewGroup)?.id ?: View.NO_ID
-            val targetContainerId = if (parentId != View.NO_ID) parentId else android.R.id.content
 
             parentFragmentManager.beginTransaction()
-                .replace(targetContainerId, DetailTransaksiFragment())
+                .replace(R.id.fragment_container, DetailTransaksiFragment())
                 .addToBackStack(null)
                 .commit()
         }
 
         tampilkanDaftarKeranjang()
+    }
+
+    private fun resolveProductImage(namaProduk: String, resId: Int): Int {
+        // Jika gambar sudah valid (bukan ikon galeri default Android), pakai langsung
+        if (resId != 0 && resId != android.R.drawable.ic_menu_gallery) {
+            return resId
+        }
+        // Fallback otomatis berdasarkan nama material dari folder drawable
+        val lower = namaProduk.lowercase()
+        return when {
+            lower.contains("tiga roda") -> R.drawable.semen_3_rode
+            lower.contains("gresik") -> R.drawable.semengresik
+            lower.contains("padang") -> R.drawable.semenpadang
+            lower.contains("semen") -> R.drawable.semen
+            lower.contains("pipa") || lower.contains("paralon") -> R.drawable.pipa
+            lower.contains("kayu") || lower.contains("triplek") -> R.drawable.kayu
+            lower.contains("keramik") -> R.drawable.keramik
+            lower.contains("pasir") -> R.drawable.pasir
+            else -> R.drawable.semen
+        }
     }
 
     private fun tampilkanDaftarKeranjang() {
@@ -68,10 +87,10 @@ class KeranjangFragment : Fragment() {
         if (daftar.isEmpty()) {
             val tvKosong = TextView(requireContext()).apply {
                 text = "Keranjang belanja kamu masih kosong.\nYuk pilih material bangunan dulu!"
-                textSize = 14f
+                textSize = 13f
                 setTextColor(Color.parseColor("#64748B"))
                 gravity = Gravity.CENTER
-                setPadding(0, 120, 0, 0)
+                setPadding(0, 140, 0, 0)
             }
             containerItem.addView(tvKosong)
             return
@@ -84,7 +103,7 @@ class KeranjangFragment : Fragment() {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply { bottomMargin = 28 }
                 radius = 36f
-                cardElevation = 3f
+                cardElevation = 2f
                 setCardBackgroundColor(Color.WHITE)
                 strokeColor = Color.parseColor("#E2E8F0")
                 strokeWidth = 2
@@ -93,15 +112,28 @@ class KeranjangFragment : Fragment() {
             val row = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL
-                setPadding(32, 32, 32, 32)
+                setPadding(28, 28, 28, 28)
+            }
+
+            // Card pembungkus gambar agar sudutnya membulat rapi
+            val imgCard = MaterialCardView(requireContext()).apply {
+                layoutParams = LinearLayout.LayoutParams(145, 145).apply { marginEnd = 26 }
+                radius = 24f
+                cardElevation = 0f
+                setCardBackgroundColor(Color.parseColor("#F8FAFC"))
+                strokeColor = Color.parseColor("#E2E8F0")
+                strokeWidth = 2
             }
 
             val ivFoto = ImageView(requireContext()).apply {
-                layoutParams = LinearLayout.LayoutParams(130, 130).apply { marginEnd = 24 }
-                setImageResource(item.produk.gambarResId)
-                setBackgroundColor(Color.parseColor("#EFF6FF"))
-                setPadding(20, 20, 20, 20)
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT
+                )
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                setImageResource(resolveProductImage(item.produk.nama, item.produk.gambarResId))
             }
+            imgCard.addView(ivFoto)
 
             val infoCol = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.VERTICAL
@@ -117,9 +149,9 @@ class KeranjangFragment : Fragment() {
 
             val tvHarga = TextView(requireContext()).apply {
                 text = "${item.produk.harga}  ×  ${item.jumlah}"
-                textSize = 13f
+                textSize = 12f
                 setTypeface(null, Typeface.BOLD)
-                setTextColor(Color.parseColor("#0038A8"))
+                setTextColor(Color.parseColor("#0284C7"))
                 setPadding(0, 8, 0, 0)
             }
 
@@ -132,13 +164,19 @@ class KeranjangFragment : Fragment() {
                 gravity = Gravity.CENTER_VERTICAL
             }
 
+            val bgKurang = GradientDrawable().apply {
+                setColor(Color.parseColor("#F1F5F9"))
+                cornerRadius = 18f
+            }
+
             val btnKurang = TextView(requireContext()).apply {
-                text = " − "
-                textSize = 16f
+                text = "−"
+                textSize = 15f
+                gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#0F172A"))
-                setBackgroundColor(Color.parseColor("#E2E8F0"))
-                setPadding(22, 10, 22, 10)
+                background = bgKurang
+                layoutParams = LinearLayout.LayoutParams(76, 76)
                 setOnClickListener {
                     if (item.jumlah > 1) {
                         item.jumlah -= 1
@@ -153,18 +191,25 @@ class KeranjangFragment : Fragment() {
             val tvQty = TextView(requireContext()).apply {
                 text = "${item.jumlah}"
                 textSize = 14f
+                gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.parseColor("#0F172A"))
                 setPadding(24, 0, 24, 0)
             }
 
+            val bgTambah = GradientDrawable().apply {
+                setColor(Color.parseColor("#0A192F"))
+                cornerRadius = 18f
+            }
+
             val btnTambah = TextView(requireContext()).apply {
-                text = " + "
-                textSize = 16f
+                text = "+"
+                textSize = 15f
+                gravity = Gravity.CENTER
                 setTypeface(null, Typeface.BOLD)
                 setTextColor(Color.WHITE)
-                setBackgroundColor(Color.parseColor("#0038A8"))
-                setPadding(22, 10, 22, 10)
+                background = bgTambah
+                layoutParams = LinearLayout.LayoutParams(76, 76)
                 setOnClickListener {
                     item.jumlah += 1
                     tampilkanDaftarKeranjang()
@@ -175,7 +220,7 @@ class KeranjangFragment : Fragment() {
             qtyBox.addView(tvQty)
             qtyBox.addView(btnTambah)
 
-            row.addView(ivFoto)
+            row.addView(imgCard)
             row.addView(infoCol)
             row.addView(qtyBox)
             card.addView(row)

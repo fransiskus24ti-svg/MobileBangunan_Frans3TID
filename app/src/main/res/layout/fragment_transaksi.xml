@@ -5,7 +5,8 @@
     xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#F1F5F9">
+    android:background="#F1F5F9"
+    android:fitsSystemWindows="true">
 
     <!-- 1. HERO HEADER GELAP & PENCARIAN TERINTEGRASI -->
     <LinearLayout
@@ -135,7 +136,7 @@
         </com.google.android.material.card.MaterialCardView>
     </LinearLayout>
 
-    <!-- 2. KARTU REKAP MELAYANG (OVERLAPPING BANNER) -->
+    <!-- 2. KARTU REKAP MELAYANG -->
     <com.google.android.material.card.MaterialCardView
         android:id="@+id/cardRekap"
         android:layout_width="match_parent"
@@ -240,19 +241,7 @@
             android:orientation="horizontal">
 
             <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="32dp"
-                android:layout_marginEnd="8dp"
-                android:background="@drawable/bg_input"
-                android:backgroundTint="#FFFFFF"
-                android:fontFamily="sans-serif-medium"
-                android:gravity="center"
-                android:paddingHorizontal="16dp"
-                android:text="Semua"
-                android:textColor="#475569"
-                android:textSize="12sp" />
-
-            <TextView
+                android:id="@+id/chipSemua"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:layout_marginEnd="8dp"
@@ -261,12 +250,27 @@
                 android:fontFamily="sans-serif-medium"
                 android:gravity="center"
                 android:paddingHorizontal="16dp"
-                android:text="Diproses"
+                android:text="Semua"
                 android:textColor="#FFFFFF"
                 android:textSize="12sp"
                 android:textStyle="bold" />
 
             <TextView
+                android:id="@+id/chipDiproses"
+                android:layout_width="wrap_content"
+                android:layout_height="32dp"
+                android:layout_marginEnd="8dp"
+                android:background="@drawable/bg_input"
+                android:backgroundTint="#FFFFFF"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingHorizontal="16dp"
+                android:text="Diproses"
+                android:textColor="#475569"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/chipDikirim"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:layout_marginEnd="8dp"
@@ -280,6 +284,7 @@
                 android:textSize="12sp" />
 
             <TextView
+                android:id="@+id/chipSelesai"
                 android:layout_width="wrap_content"
                 android:layout_height="32dp"
                 android:background="@drawable/bg_input"
@@ -302,23 +307,25 @@
         android:clipToPadding="false"
         android:paddingHorizontal="20dp"
         android:paddingTop="4dp"
-        android:paddingBottom="100dp"
+        android:paddingBottom="130dp"
         app:layoutManager="androidx.recyclerview.widget.LinearLayoutManager"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintTop_toBottomOf="@+id/scrollFilter"
         tools:itemCount="3"
         tools:listitem="@layout/item_transaksi_card" />
 
-    <!-- 5. FLOATING ACTION BUTTON (+) KONTRAS AMBER -->
+    <!-- 5. FLOATING ACTION BUTTON (+) MINI KONTRAS AMBER -->
     <com.google.android.material.floatingactionbutton.FloatingActionButton
         android:id="@+id/fabAdd"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_margin="20dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="12dp"
         android:contentDescription="Tambah Transaksi"
         android:src="@android:drawable/ic_input_add"
         app:backgroundTint="#F59E0B"
         app:elevation="6dp"
+        app:fabSize="mini"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:tint="#0F172A" />

@@ -45,7 +45,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="4dp"
-                    android:fontFamily="@font/fraunces"
+                    android:fontFamily="sans-serif-black"
                     android:text="Kategori Material"
                     android:textColor="#FFFFFF"
                     android:textSize="26sp"
@@ -53,8 +53,11 @@
             </LinearLayout>
 
             <com.google.android.material.card.MaterialCardView
+                android:id="@+id/btnCartKategori"
                 android:layout_width="44dp"
                 android:layout_height="44dp"
+                android:clickable="true"
+                android:focusable="true"
                 app:cardBackgroundColor="#1E293B"
                 app:cardCornerRadius="14dp"
                 app:cardElevation="0dp"
@@ -103,6 +106,8 @@
                     android:background="@null"
                     android:fontFamily="sans-serif"
                     android:hint="Cari kategori material bangunan..."
+                    android:imeOptions="actionSearch"
+                    android:inputType="text"
                     android:paddingStart="12dp"
                     android:paddingEnd="8dp"
                     android:singleLine="true"
@@ -135,7 +140,7 @@
             android:paddingHorizontal="20dp"
             android:paddingBottom="24dp">
 
-            <!-- BANNER PENGADAAN SKALA PROYEK (MELAYANG DI ATAS) -->
+            <!-- BANNER PENGADAAN SKALA PROYEK -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -184,7 +189,7 @@
                                 android:layout_width="wrap_content"
                                 android:layout_height="wrap_content"
                                 android:layout_marginTop="2dp"
-                                android:fontFamily="@font/fraunces"
+                                android:fontFamily="sans-serif-black"
                                 android:text="Pengadaan Skala Proyek?"
                                 android:textColor="#0F172A"
                                 android:textSize="15sp"
@@ -234,7 +239,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- FILTER KATEGORI (KAPSUL MODERN) -->
+            <!-- FILTER KATEGORI (KAPSUL MODERN - BISA DIKLIK) -->
             <HorizontalScrollView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -247,15 +252,19 @@
                     android:orientation="horizontal">
 
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/chipSemua"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
                         app:cardBackgroundColor="#0A192F"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="0dp"
                         app:strokeWidth="0dp">
 
                         <TextView
+                            android:id="@+id/tvChipSemua"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
@@ -268,9 +277,12 @@
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/chipBangunan"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
                         app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="0dp"
@@ -278,6 +290,7 @@
                         app:strokeWidth="1dp">
 
                         <TextView
+                            android:id="@+id/tvChipBangunan"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
@@ -289,9 +302,12 @@
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/chipPerkakas"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginEnd="8dp"
+                        android:clickable="true"
+                        android:focusable="true"
                         app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="0dp"
@@ -299,6 +315,7 @@
                         app:strokeWidth="1dp">
 
                         <TextView
+                            android:id="@+id/tvChipPerkakas"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
@@ -310,8 +327,11 @@
                     </com.google.android.material.card.MaterialCardView>
 
                     <com.google.android.material.card.MaterialCardView
+                        android:id="@+id/chipPengecatan"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:clickable="true"
+                        android:focusable="true"
                         app:cardBackgroundColor="#FFFFFF"
                         app:cardCornerRadius="12dp"
                         app:cardElevation="0dp"
@@ -319,6 +339,7 @@
                         app:strokeWidth="1dp">
 
                         <TextView
+                            android:id="@+id/tvChipPengecatan"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:fontFamily="sans-serif-medium"
@@ -336,7 +357,7 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="10dp"
-                android:fontFamily="@font/fraunces"
+                android:fontFamily="sans-serif-medium"
                 android:text="Eksplorasi Departemen"
                 android:textColor="#0F172A"
                 android:textSize="15sp"

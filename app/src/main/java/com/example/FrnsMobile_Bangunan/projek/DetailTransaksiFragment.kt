@@ -1,14 +1,20 @@
 package com.example.FrnsMobile_Bangunan.projek
 
+import android.graphics.Bitmap
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.fragment.app.Fragment
 import com.example.FrnsMobile_Bangunan.R
+import com.google.zxing.BarcodeFormat
+import com.journeyapps.barcodescanner.BarcodeEncoder
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 class DetailTransaksiFragment : Fragment() {
@@ -23,7 +29,6 @@ class DetailTransaksiFragment : Fragment() {
 
         val formatRupiah = NumberFormat.getNumberInstance(Locale("in", "ID"))
 
-        // Cek apakah datang dari tombol "Beli Sekarang" (1 produk) atau dari "Keranjang"
         val namaLangsung = arguments?.getString("NAMA_PRODUK")
         val hargaLangsungStr = arguments?.getString("HARGA_PRODUK")
 
@@ -33,13 +38,11 @@ class DetailTransaksiFragment : Fragment() {
         val rincianQty: String
 
         if (namaLangsung != null && hargaLangsungStr != null) {
-            // Dari tombol "Beli Sekarang" di DetailProdukFragment
             subtotal = hargaLangsungStr.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0
             namaTampil = namaLangsung
             subKeterangan = "Material Konstruksi SNI • WestBuild"
             rincianQty = "1 unit × $hargaLangsungStr"
         } else {
-            // Dari tombol "Buat Pesanan" di KeranjangFragment (CartManager)
             subtotal = CartManager.hitungTotalHarga()
             val daftar = CartManager.daftarKeranjang
             if (daftar.isNotEmpty()) {
@@ -62,6 +65,17 @@ class DetailTransaksiFragment : Fragment() {
         val asuransi = 2000
         val totalAkhir = subtotal + ongkir + asuransi
 
+        // Buat Nomor Transaksi Dinamis
+        val kodeTransaksi = arguments?.getString("ID_TRANSAKSI")
+            ?: "TRX-${SimpleDateFormat("yyyyMMdd-HHmm", Locale.getDefault()).format(Date())}"
+
+        view.findViewById<TextView>(R.id.tvNomorTransaksiHeader)?.text = kodeTransaksi
+        view.findViewById<TextView>(R.id.tvKodeQrTransaksi)?.text = kodeTransaksi
+
+        // Generate QR Code Bukti Transaksi
+        val isiQr = "INVOICE:$kodeTransaksi|ITEM:$namaTampil|TOTAL:Rp${formatRupiah.format(totalAkhir)}"
+        tampilkanQrCode(isiQr, view.findViewById(R.id.ivQrTransaksi))
+
         // Masukkan data dinamis ke tampilan struk
         view.findViewById<TextView>(R.id.tvNamaProdukTransaksi)?.text = namaTampil
         view.findViewById<TextView>(R.id.tvSubProdukTransaksi)?.text = subKeterangan
@@ -81,28 +95,37 @@ class DetailTransaksiFragment : Fragment() {
         // Tombol Back
         view.findViewById<View>(R.id.btnBack)?.setOnClickListener {
             parentFragmentManager.popBackStack()
+        }
 
-            // Tombol Chat Penjual
-            view.findViewById<View>(R.id.btnChatPenjual)?.setOnClickListener {
-                Toast.makeText(requireContext(), "Membuka Chat Penjual...", Toast.LENGTH_SHORT)
-                    .show()
-            }
+        // Tombol Chat Penjual
+        view.findViewById<View>(R.id.btnChatPenjual)?.setOnClickListener {
+            Toast.makeText(requireContext(), "Membuka Chat Penjual...", Toast.LENGTH_SHORT).show()
+        }
 
-            // Tombol Beli Lagi
-            view.findViewById<View>(R.id.btnBeliLagi)?.setOnClickListener {
-                Toast.makeText(requireContext(), "Menambahkan ke Keranjang...", Toast.LENGTH_SHORT)
-                    .show()
-            }
+        // Tombol Beli Lagi
+        view.findViewById<View>(R.id.btnBeliLagi)?.setOnClickListener {
+            Toast.makeText(requireContext(), "Menambahkan ke Keranjang...", Toast.LENGTH_SHORT).show()
+        }
 
-            // Tombol Lacak Pesanan
-            view.findViewById<View>(R.id.btnLacak)?.setOnClickListener {
-                Toast.makeText(requireContext(), "Melacak Pesanan...", Toast.LENGTH_SHORT).show()
-            }
+        // Tombol Lacak Pesanan
+        view.findViewById<View>(R.id.btnLacak)?.setOnClickListener {
+            Toast.makeText(requireContext(), "Melacak Pesanan...", Toast.LENGTH_SHORT).show()
+        }
 
-            // Tombol CS
-            view.findViewById<View>(R.id.btnSuperCS)?.setOnClickListener {
-                Toast.makeText(requireContext(), "Menghubungi CS...", Toast.LENGTH_SHORT).show()
-            }
+        // Tombol CS
+        view.findViewById<View>(R.id.btnSuperCS)?.setOnClickListener {
+            Toast.makeText(requireContext(), "Menghubungi CS...", Toast.LENGTH_SHORT).show()
+        }
+    }
+
+    private fun tampilkanQrCode(teks: String, imageView: ImageView?) {
+        if (imageView == null) return
+        try {
+            val barcodeEncoder = BarcodeEncoder()
+            val bitmap: Bitmap = barcodeEncoder.encodeBitmap(teks, BarcodeFormat.QR_CODE, 500, 500)
+            imageView.setImageBitmap(bitmap)
+        } catch (e: Exception) {
+            e.printStackTrace()
         }
     }
 }

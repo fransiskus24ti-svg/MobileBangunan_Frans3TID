@@ -17,7 +17,7 @@ import com.example.FrnsMobile_Bangunan.R
 
 class loginActivity : AppCompatActivity() {
 
-    private lateinit var etEmail: EditText // Ini digunakan sebagai Username
+    private lateinit var etEmail: EditText
     private lateinit var etPassword: EditText
     private lateinit var btnLogin: Button
     private lateinit var tvRegister: TextView
@@ -27,7 +27,6 @@ class loginActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContentView(R.layout.activity_login)
-
 
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main)) { v, insets ->
             val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
@@ -44,9 +43,6 @@ class loginActivity : AppCompatActivity() {
         btnLogin = findViewById(R.id.btnLogin)
         tvRegister = findViewById(R.id.tvDaftarSekarang)
         tvLupaPassword = findViewById(R.id.tvLupaPassword)
-
-        etEmail.hint = "Masukkan Username Anda" // Disesuaikan dengan kebutuhan soal
-        etEmail.inputType = android.text.InputType.TYPE_CLASS_TEXT
     }
 
     private fun setupListener() {
@@ -85,16 +81,15 @@ class loginActivity : AppCompatActivity() {
         }
 
         tvLupaPassword.setOnClickListener {
-            Toast.makeText(this, "Buka halaman Lupa Password", Toast.LENGTH_SHORT).show()
+            Toast.makeText(this, "Silakan hubungi admin proyek atau buat akun baru", Toast.LENGTH_SHORT).show()
         }
     }
 
     private fun prosesLogin(usernameInput: String, passwordInput: String) {
         btnLogin.isEnabled = false
-        btnLogin.text = "Loading..."
+        btnLogin.text = "Memproses..."
 
         btnLogin.postDelayed({
-            // Ambil data yang tersimpan dari SharedPreferences (Dibuat di halaman OTP)
             val sharedPreferences = getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
             val savedUsername = sharedPreferences.getString("USERNAME", null)
             val savedPassword = sharedPreferences.getString("PASSWORD", null)
@@ -102,24 +97,23 @@ class loginActivity : AppCompatActivity() {
             // Aturan 1: Boleh login jika username sama dengan password
             val rule1 = (usernameInput == passwordInput)
 
-            // Aturan 2: Boleh login jika username dan password sesuai dengan yang ada di SharedPreferences
+            // Aturan 2: Boleh login jika sesuai dengan data di SharedPreferences
             val rule2 = (usernameInput == savedUsername && passwordInput == savedPassword)
 
             if (rule1 || (rule2 && savedUsername != null)) {
                 Toast.makeText(this, "Login Berhasil!", Toast.LENGTH_SHORT).show()
                 hideKeyboard()
 
-                // Arahkan ke halaman utama aplikasi Anda (beradaActivity)
                 val intent = Intent(this@loginActivity, beradaActivity::class.java)
                 startActivity(intent)
                 finish()
             } else {
                 Toast.makeText(this, "Login Gagal! Username atau password salah.", Toast.LENGTH_LONG).show()
-                etEmail.error = "Cek kembali data Anda"
+                etEmail.error = "Cek kembali username Anda"
                 etEmail.requestFocus()
 
                 btnLogin.isEnabled = true
-                btnLogin.text = "LOGIN"
+                btnLogin.text = "MASUK"
             }
         }, 1000)
     }
