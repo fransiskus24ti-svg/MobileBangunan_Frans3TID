@@ -7,7 +7,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.TextView
-import android.widget.Toast
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import com.example.FrnsMobile_Bangunan.R
 import com.google.zxing.BarcodeFormat
@@ -18,6 +18,38 @@ import java.util.Date
 import java.util.Locale
 
 class DetailTransaksiFragment : Fragment() {
+
+    companion object {
+        fun dariKeranjang() = DetailTransaksiFragment().apply {
+            arguments = Bundle().apply {
+                putInt("JUMLAH_BARIS", CartManager.daftarKeranjang.size)
+                CartManager.daftarKeranjang.forEachIndexed { i, item ->
+                    putString("nama$i", item.produk.nama)
+                    putString("harga$i", item.produk.harga)
+                    putInt("gambar$i", item.produk.gambarResId)
+                    putInt("jumlah$i", item.jumlah)
+                }
+            }
+        }
+
+        fun dariRiwayat(data: TransaksiFragment.TransModel) = DetailTransaksiFragment().apply {
+            data.rincian?.let {
+                arguments = Bundle(it).apply { putString("STATUS", data.status) }
+                return@apply
+            }
+            val item = data.itemPesanan()
+            arguments = Bundle().apply {
+                putString("ID_TRANSAKSI", data.id)
+                putString("NAMA_PRODUK", data.namaProduk)
+                putString("HARGA_PRODUK", item.produk.harga)
+                putInt("GAMBAR_PRODUK", data.gambarRes)
+                putInt("JUMLAH", item.jumlah)
+                putString("VARIAN", data.varian)
+                putString("STATUS", data.status)
+                putString("TANGGAL", data.tanggal)
+            }
+        }
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -32,19 +64,28 @@ class DetailTransaksiFragment : Fragment() {
         val namaLangsung = arguments?.getString("NAMA_PRODUK")
         val hargaLangsungStr = arguments?.getString("HARGA_PRODUK")
 
-        val subtotal: Int
+        val args = requireArguments()
+        val daftar = if (namaLangsung != null && hargaLangsungStr != null) {
+            val produk = ProdukModel(namaLangsung, hargaLangsungStr,
+                gambarResId = args.getInt("GAMBAR_PRODUK", android.R.drawable.ic_menu_gallery))
+            listOf(CartItemModel(produk, args.getInt("JUMLAH", 1)))
+        } else {
+            List(args.getInt("JUMLAH_BARIS")) { i ->
+                val produk = ProdukModel(args.getString("nama$i").orEmpty(),
+                    args.getString("harga$i").orEmpty(), gambarResId = args.getInt("gambar$i"))
+                CartItemModel(produk, args.getInt("jumlah$i"))
+            }
+        }
+        val subtotal = CartManager.hitungTotalHarga(daftar)
         val namaTampil: String
         val subKeterangan: String
         val rincianQty: String
 
         if (namaLangsung != null && hargaLangsungStr != null) {
-            subtotal = hargaLangsungStr.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0
             namaTampil = namaLangsung
-            subKeterangan = "Material Konstruksi SNI • WestBuild"
-            rincianQty = "1 unit × $hargaLangsungStr"
+            subKeterangan = args.getString("VARIAN") ?: "Material Konstruksi SNI • WestBuild"
+            rincianQty = daftar.first().jumlah.toString() + " unit × $hargaLangsungStr"
         } else {
-            subtotal = CartManager.hitungTotalHarga()
-            val daftar = CartManager.daftarKeranjang
             if (daftar.isNotEmpty()) {
                 val itemPertama = daftar[0]
                 namaTampil = if (daftar.size > 1) {
@@ -61,13 +102,27 @@ class DetailTransaksiFragment : Fragment() {
             }
         }
 
-        val ongkir = 75000
-        val asuransi = 2000
+        val status = args.getString("STATUS")
+        if (status != null) {
+            view.findViewById<TextView>(R.id.tvRiwayatTanggal).text = args.getString("TANGGAL")
+            view.findViewById<TextView>(R.id.tvRiwayatProses).text =
+                if (status == "Diproses") "Sedang berjalan" else "Selesai"
+            view.findViewById<TextView>(R.id.tvRiwayatKirim).text = when (status) {
+                "Selesai" -> "Barang sudah sampai di lokasi proyek"
+                "Dikirim" -> "Dalam perjalanan ke lokasi proyek"
+                else -> "Menunggu pengiriman"
+            }
+            view.findViewById<TextView>(R.id.tvRiwayatInfo).text = "Status pesanan: $status"
+        }
+        // Total riwayat sudah mencakup pembayaran. Jangan menambah biaya checkout lagi.
+        val ongkir = if (args.containsKey("BIAYA_CHECKOUT") || status == null) 75000 else 0
+        val asuransi = if (args.containsKey("BIAYA_CHECKOUT") || status == null) 2000 else 0
         val totalAkhir = subtotal + ongkir + asuransi
 
         // Buat Nomor Transaksi Dinamis
         val kodeTransaksi = arguments?.getString("ID_TRANSAKSI")
-            ?: "TRX-${SimpleDateFormat("yyyyMMdd-HHmm", Locale.getDefault()).format(Date())}"
+            ?: "TRX-${SimpleDateFormat("yyyyMMdd-HHmmssSSS", Locale.getDefault()).format(Date())}"
+
 
         view.findViewById<TextView>(R.id.tvNomorTransaksiHeader)?.text = kodeTransaksi
         view.findViewById<TextView>(R.id.tvKodeQrTransaksi)?.text = kodeTransaksi
@@ -99,22 +154,20 @@ class DetailTransaksiFragment : Fragment() {
 
         // Tombol Chat Penjual
         view.findViewById<View>(R.id.btnChatPenjual)?.setOnClickListener {
-            Toast.makeText(requireContext(), "Membuka Chat Penjual...", Toast.LENGTH_SHORT).show()
+            val chat = RuangChatFragment().apply {
+                arguments = Bundle().apply {
+                    putString("INFO_PESANAN", "$namaTampil ($kodeTransaksi)")
+                }
+            }
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, chat)
+                .addToBackStack(null)
+                .commit()
         }
 
         // Tombol Beli Lagi
         view.findViewById<View>(R.id.btnBeliLagi)?.setOnClickListener {
-            Toast.makeText(requireContext(), "Menambahkan ke Keranjang...", Toast.LENGTH_SHORT).show()
-        }
-
-        // Tombol Lacak Pesanan
-        view.findViewById<View>(R.id.btnLacak)?.setOnClickListener {
-            Toast.makeText(requireContext(), "Melacak Pesanan...", Toast.LENGTH_SHORT).show()
-        }
-
-        // Tombol CS
-        view.findViewById<View>(R.id.btnSuperCS)?.setOnClickListener {
-            Toast.makeText(requireContext(), "Menghubungi CS...", Toast.LENGTH_SHORT).show()
+            konfirmasiBeliLagi(daftar)
         }
     }
 
@@ -128,4 +181,20 @@ class DetailTransaksiFragment : Fragment() {
             e.printStackTrace()
         }
     }
+}
+
+internal fun Fragment.konfirmasiBeliLagi(items: List<CartItemModel>) {
+    val rincian = items.joinToString("\n") { it.jumlah.toString() + " ? " + it.produk.nama }
+    AlertDialog.Builder(requireContext())
+        .setTitle("Tambahkan ke keranjang?")
+        .setMessage(rincian)
+        .setNegativeButton("Batal", null)
+        .setPositiveButton("Tambahkan") { _, _ ->
+            items.forEach { CartManager.tambahProduk(it.produk, it.jumlah) }
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, KeranjangFragment())
+                .addToBackStack(null)
+                .commit()
+        }
+        .show()
 }

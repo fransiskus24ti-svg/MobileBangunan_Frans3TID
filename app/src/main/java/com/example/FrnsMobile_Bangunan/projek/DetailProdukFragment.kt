@@ -55,18 +55,15 @@ class DetailProdukFragment : Fragment() {
             val bundle = Bundle().apply {
                 putString("NAMA_PRODUK", nama)
                 putString("HARGA_PRODUK", harga)
+                putInt("GAMBAR_PRODUK", gambarResId)
             }
             val fragmentTransaksi = DetailTransaksiFragment().apply {
                 arguments = bundle
             }
 
-            val parentId = (view.parent as? ViewGroup)?.id ?: View.NO_ID
-            val targetContainerId = if (parentId != View.NO_ID) parentId else android.R.id.content
+            val produk = ProdukModel(nama, harga, gambarResId = gambarResId)
+            Supabase.checkout(this, it, fragmentTransaksi, listOf(CartItemModel(produk)), false)
 
-            parentFragmentManager.beginTransaction()
-                .replace(targetContainerId, fragmentTransaksi)
-                .addToBackStack(null)
-                .commit()
         }
     }
 }

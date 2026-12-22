@@ -89,33 +89,20 @@ class loginActivity : AppCompatActivity() {
         btnLogin.isEnabled = false
         btnLogin.text = "Memproses..."
 
-        btnLogin.postDelayed({
-            val sharedPreferences = getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
-            val savedUsername = sharedPreferences.getString("USERNAME", null)
-            val savedPassword = sharedPreferences.getString("PASSWORD", null)
-
-            // Aturan 1: Boleh login jika username sama dengan password
-            val rule1 = (usernameInput == passwordInput)
-
-            // Aturan 2: Boleh login jika sesuai dengan data di SharedPreferences
-            val rule2 = (usernameInput == savedUsername && passwordInput == savedPassword)
-
-            if (rule1 || (rule2 && savedUsername != null)) {
-                Toast.makeText(this, "Login Berhasil!", Toast.LENGTH_SHORT).show()
+        Supabase.authenticate({ Supabase.login(usernameInput, passwordInput) }) { result ->
+            if (isFinishing || isDestroyed) return@authenticate
+            btnLogin.isEnabled = true
+            btnLogin.text = "MASUK"
+            result.onSuccess {
+                Supabase.startSession(it)
+                getSharedPreferences("UserPrefs", Context.MODE_PRIVATE).edit()
+                    .remove("PASSWORD").putString("USERNAME", usernameInput).apply()
                 hideKeyboard()
-
-                val intent = Intent(this@loginActivity, beradaActivity::class.java)
-                startActivity(intent)
+                startActivity(Intent(this, beradaActivity::class.java)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
                 finish()
-            } else {
-                Toast.makeText(this, "Login Gagal! Username atau password salah.", Toast.LENGTH_LONG).show()
-                etEmail.error = "Cek kembali username Anda"
-                etEmail.requestFocus()
-
-                btnLogin.isEnabled = true
-                btnLogin.text = "MASUK"
-            }
-        }, 1000)
+            }.onFailure { Toast.makeText(this, Supabase.error(it), Toast.LENGTH_LONG).show() }
+        }
     }
 
     private fun hideKeyboard() {

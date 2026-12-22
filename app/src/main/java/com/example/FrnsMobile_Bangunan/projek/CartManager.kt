@@ -6,30 +6,20 @@ data class CartItemModel(
 )
 
 object CartManager {
-    val daftarKeranjang = mutableListOf(
-        // Contoh 2 item awal agar keranjang langsung terlihat berisi saat dibuka
-        CartItemModel(
-            ProdukModel("Semen Tiga Roda 50kg", "Rp 65.000", gambarResId = android.R.drawable.ic_menu_gallery),
-            jumlah = 2
-        ),
-        CartItemModel(
-            ProdukModel("Besi Beton 10mm SNI", "Rp 85.000", gambarResId = android.R.drawable.ic_menu_gallery),
-            jumlah = 5
-        )
-    )
-
-    fun tambahProduk(produk: ProdukModel) {
+    val daftarKeranjang = mutableListOf<CartItemModel>()
+    fun tambahProduk(produk: ProdukModel, jumlah: Int = 1) {
+        require(jumlah > 0)
         val itemAda = daftarKeranjang.find { it.produk.nama == produk.nama }
         if (itemAda != null) {
-            itemAda.jumlah += 1
+            itemAda.jumlah += jumlah
         } else {
-            daftarKeranjang.add(CartItemModel(produk, 1))
+            daftarKeranjang.add(CartItemModel(produk, jumlah))
         }
     }
 
-    fun hitungTotalHarga(): Int {
+    fun hitungTotalHarga(items: List<CartItemModel> = daftarKeranjang): Int {
         var total = 0
-        for (item in daftarKeranjang) {
+        for (item in items) {
             val angkaHarga = item.produk.harga.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0
             total += angkaHarga * item.jumlah
         }

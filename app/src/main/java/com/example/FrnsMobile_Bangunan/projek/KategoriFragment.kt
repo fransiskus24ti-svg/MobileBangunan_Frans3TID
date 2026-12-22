@@ -24,18 +24,17 @@ class KategoriFragment : Fragment() {
     private lateinit var rvKategoriGrid: RecyclerView
     private var daftarTampil = mutableListOf<KategoriGridModel>()
 
-    private val semuaDepartemen = listOf(
-        KategoriGridModel("Semen & Mortar", "Semen", R.drawable.semen, "120 Produk", "bangunan"),
-        KategoriGridModel("Besi & Baja Ringan", "Besi", R.drawable.besi, "85 Produk", "bangunan"),
-        KategoriGridModel("Bata & Paving", "Bata", R.drawable.bata, "40 Produk", "bangunan"),
-        KategoriGridModel("Cat & Anti Bocor", "Cat", R.drawable.cat, "110 Produk", "pengecatan"),
-        KategoriGridModel("Keramik & Granit", "Keramik", R.drawable.keramik, "75 Produk", "pengecatan"),
-        KategoriGridModel("Kayu & Triplek", "Kayu", R.drawable.kayu, "50 Produk", "bangunan"),
-        KategoriGridModel("Pasir & Agregat", "Pasir", R.drawable.pasir, "35 Produk", "bangunan"),
-        KategoriGridModel("Pipa & Sanitari", "Pipa", R.drawable.pipa, "60 Produk", "perkakas"),
-        KategoriGridModel("Atap & Spandek", "Besi", R.drawable.besiringan, "45 Produk", "bangunan"),
-        KategoriGridModel("Pintu & Kusen Kayu", "Kayu", R.drawable.kayuborneo, "30 Produk", "perkakas")
-    )
+    private var semuaDepartemen = emptyList<KategoriGridModel>()
+    private var grup = "semua"
+    private var kata = ""
+
+    private fun filterKategori() {
+        daftarTampil.clear()
+        daftarTampil.addAll(semuaDepartemen.filter {
+            (grup == "semua" || it.grup == grup) && it.nama.contains(kata, ignoreCase = true)
+        })
+        rvKategoriGrid.adapter?.notifyDataSetChanged()
+    }
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -46,11 +45,24 @@ class KategoriFragment : Fragment() {
         super.onViewCreated(view, savedInstanceState)
 
         rvKategoriGrid = view.findViewById(R.id.rvKategoriGrid)
-        daftarTampil.clear()
-        daftarTampil.addAll(semuaDepartemen)
-
         setupGridKategori()
-
+        grup = "semua"
+        kata = ""
+        val app = requireContext().applicationContext
+        Supabase.run({ Supabase.catalog(app) }) { result ->
+            if (this.view !== view) return@run
+            result.onSuccess { groups ->
+                semuaDepartemen = groups.map { (name, items) ->
+                    val group = when(name) {
+                        "Cat", "Keramik" -> "pengecatan"
+                        "Pipa" -> "perkakas"
+                        else -> "bangunan"
+                    }
+                    KategoriGridModel(name, name, items.first().gambarResId, "${items.size} Produk", group)
+                }
+                filterKategori()
+            }.onFailure { Toast.makeText(app, Supabase.error(it), Toast.LENGTH_LONG).show() }
+        }
         // Tombol Keranjang di pojok kanan atas
         view.findViewById<View>(R.id.btnCartKategori)?.setOnClickListener {
             pindahKeFragment(KeranjangFragment())
@@ -66,16 +78,8 @@ class KategoriFragment : Fragment() {
         etSearch.addTextChangedListener(object : TextWatcher {
             override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) {}
             override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) {
-                val kataKunci = s.toString().trim().lowercase()
-                daftarTampil.clear()
-                if (kataKunci.isEmpty()) {
-                    daftarTampil.addAll(semuaDepartemen)
-                } else {
-                    daftarTampil.addAll(semuaDepartemen.filter {
-                        it.nama.lowercase().contains(kataKunci) || it.kodeKategori.lowercase().contains(kataKunci)
-                    })
-                }
-                rvKategoriGrid.adapter?.notifyDataSetChanged()
+                kata = s.toString().trim()
+                filterKategori()
             }
             override fun afterTextChanged(s: Editable?) {}
         })
@@ -109,15 +113,9 @@ class KategoriFragment : Fragment() {
                     tv?.setTextColor(Color.parseColor("#475569"))
                 }
             }
-            daftarTampil.clear()
-            if (grupFilter == "semua") {
-                daftarTampil.addAll(semuaDepartemen)
-            } else {
-                daftarTampil.addAll(semuaDepartemen.filter { it.grup == grupFilter })
-            }
-            rvKategoriGrid.adapter?.notifyDataSetChanged()
+            grup = grupFilter
+            filterKategori()
         }
-
         chipSemua?.setOnClickListener { pilihChip(chipSemua, tvSemua, "semua") }
         chipBangunan?.setOnClickListener { pilihChip(chipBangunan, tvBangunan, "bangunan") }
         chipPerkakas?.setOnClickListener { pilihChip(chipPerkakas, tvPerkakas, "perkakas") }

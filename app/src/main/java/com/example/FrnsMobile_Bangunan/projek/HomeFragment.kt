@@ -1,6 +1,8 @@
 package com.example.FrnsMobile_Bangunan.projek
 
 import android.Manifest
+import android.content.Context
+import android.widget.Button
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.text.InputType
@@ -30,96 +32,8 @@ class HomeFragment : Fragment() {
     private lateinit var rvFlashSale: RecyclerView
     private lateinit var rvProduk: RecyclerView
 
-    private val daftarFlashSale = listOf(
-        ProdukModel(
-            nama = "Semen Tiga Roda 50kg",
-            harga = "Rp 65.000",
-            hargaCoret = "Rp 80.000",
-            diskon = "18%",
-            gambarResId = R.drawable.semen,
-            isFlashSale = true,
-            kodeProduk = "PRD-001"
-        ),
-        ProdukModel(
-            nama = "Cat Tembok Dulux 5kg",
-            harga = "Rp 120.000",
-            hargaCoret = "Rp 150.000",
-            diskon = "20%",
-            gambarResId = R.drawable.cat,
-            isFlashSale = true,
-            kodeProduk = "PRD-002"
-        ),
-        ProdukModel(
-            nama = "Besi Beton 10mm",
-            harga = "Rp 85.000",
-            hargaCoret = "Rp 100.000",
-            diskon = "15%",
-            gambarResId = R.drawable.besi10mm,
-            isFlashSale = true,
-            kodeProduk = "PRD-003"
-        ),
-        ProdukModel(
-            nama = "Pipa PVC 3 inch",
-            harga = "Rp 45.000",
-            hargaCoret = "Rp 55.000",
-            diskon = "10%",
-            gambarResId = R.drawable.pipa3inch,
-            isFlashSale = true,
-            kodeProduk = "PRD-004"
-        )
-    )
-
-    private val daftarProdukReguler = listOf(
-        ProdukModel(
-            nama = "Semen Gresik 40kg",
-            harga = "Rp 58.000",
-            gambarResId = R.drawable.semengresik,
-            rating = "4.9",
-            terjual = "500+",
-            kodeProduk = "PRD-005"
-        ),
-        ProdukModel(
-            nama = "Besi Ulir 12mm SNI",
-            harga = "Rp 95.000",
-            gambarResId = R.drawable.besi12,
-            rating = "4.8",
-            terjual = "320+",
-            kodeProduk = "PRD-006"
-        ),
-        ProdukModel(
-            nama = "Cat Avian 1kg",
-            harga = "Rp 45.000",
-            gambarResId = R.drawable.catavian,
-            rating = "4.7",
-            terjual = "280+",
-            kodeProduk = "PRD-007"
-        ),
-        ProdukModel(
-            nama = "Keramik Roman 40x40",
-            harga = "Rp 55.000",
-            gambarResId = R.drawable.keramikroman,
-            rating = "4.9",
-            terjual = "410+",
-            kodeProduk = "PRD-008"
-        ),
-        ProdukModel(
-            nama = "Pipa Paralon 2 inch",
-            harga = "Rp 35.000",
-            gambarResId = R.drawable.paralon2inch,
-            rating = "4.6",
-            terjual = "150+",
-            kodeProduk = "PRD-009"
-        ),
-        ProdukModel(
-            nama = "Triplek 9mm",
-            harga = "Rp 110.000",
-            gambarResId = R.drawable.triplekmeranti9mm,
-            rating = "4.8",
-            terjual = "220+",
-            kodeProduk = "PRD-010"
-        )
-    )
-
+    private var daftarFlashSale = emptyList<ProdukModel>()
+    private var daftarProdukReguler = emptyList<ProdukModel>()
     private val requestCameraPermission =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { isGranted ->
             if (isGranted) {
@@ -167,17 +81,32 @@ class HomeFragment : Fragment() {
             pindahKeFragment(KeranjangFragment())
         }
 
+        val prefs = requireContext().getSharedPreferences("UserPrefs", Context.MODE_PRIVATE)
+        val voucherKey = "promo_semen_202701_" + prefs.getString("USERNAME", "tamu")
+        val klaim = view.findViewById<Button>(R.id.btnKlaim)
+        fun updateVoucher() {
+            val diklaim = prefs.getBoolean(voucherKey, false)
+            klaim.isEnabled = !diklaim
+            if (diklaim) klaim.text = "Sudah diklaim"
+        }
+        updateVoucher()
         view.findViewById<ImageView>(R.id.ivNotif).setOnClickListener {
-            Toast.makeText(requireContext(), "Belum ada notifikasi baru", Toast.LENGTH_SHORT).show()
+            val promo = if (prefs.getBoolean(voucherKey, false)) "Sudah diklaim" else "Tersedia"
+            val jumlah = CartManager.daftarKeranjang.sumOf { it.jumlah }
+            AlertDialog.Builder(requireContext())
+                .setTitle("Notifikasi")
+                .setMessage("Promo semen & baja ringan hingga 25%: $promo\n\nKeranjang: $jumlah barang")
+                .setPositiveButton("Lihat keranjang") { _, _ ->
+                    view.findViewById<View>(R.id.ivCart).performClick()
+                }
+                .setNegativeButton("Tutup", null)
+                .show()
         }
 
         // Tombol Banner Klaim Promo
-        view.findViewById<View>(R.id.btnKlaim)?.setOnClickListener {
-            Toast.makeText(
-                requireContext(),
-                "Voucher Diskon 25% Semen & Baja Ringan berhasil diklaim!",
-                Toast.LENGTH_LONG
-            ).show()
+        klaim.setOnClickListener {
+            prefs.edit().putBoolean(voucherKey, true).apply()
+            updateVoucher()
         }
 
         // 3 Tombol Layanan Konstruksi Cepat
@@ -200,9 +129,18 @@ class HomeFragment : Fragment() {
             pindahKeFragment(fragmentTujuan)
         }
 
-        setupKategori()
-        setupFlashSale()
-        setupProduk()
+        val app = requireContext().applicationContext
+        Supabase.run({ Supabase.catalog(app) }) { result ->
+            if (this.view !== view) return@run
+            result.onSuccess { groups ->
+                val products = groups.values.flatten().sortedBy { it.kodeProduk }
+                daftarFlashSale = products.filter { it.isFlashSale }
+                daftarProdukReguler = products.filterNot { it.isFlashSale }
+                setupKategori(groups.map { (name, items) -> KategoriModel(name, items.first().gambarResId) })
+                setupFlashSale()
+                setupProduk()
+            }.onFailure { Toast.makeText(app, Supabase.error(it), Toast.LENGTH_LONG).show() }
+        }
     }
 
     private fun tampilkanKalkulatorMaterial() {
@@ -351,17 +289,7 @@ class HomeFragment : Fragment() {
         }
     }
 
-    private fun setupKategori() {
-        val listKategori = listOf(
-            KategoriModel("Semen", R.drawable.semen),
-            KategoriModel("Besi", R.drawable.besi),
-            KategoriModel("Cat", R.drawable.cat),
-            KategoriModel("Kayu", R.drawable.kayu),
-            KategoriModel("Pipa", R.drawable.pipa),
-            KategoriModel("Keramik", R.drawable.keramik),
-            KategoriModel("Pasir", R.drawable.pasir),
-            KategoriModel("Bata", R.drawable.bata)
-        )
+    private fun setupKategori(listKategori: List<KategoriModel>) {
         rvKategori.layoutManager = GridLayoutManager(requireContext(), 4)
         rvKategori.adapter = KategoriAdapter(listKategori) { kategori ->
             val bundle = Bundle().apply {

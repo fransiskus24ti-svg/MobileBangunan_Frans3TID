@@ -17,6 +17,17 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        binding.btnMyProject.setOnClickListener {
+            androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("WestBuild ? My Project")
+                .setMessage("Pilih material bangunan, konsultasikan kebutuhan proyek, atau pantau pesanan.")
+                .setPositiveButton("Buka katalog") { _, _ ->
+                    startActivity(Intent(this, beradaActivity::class.java))
+                }
+                .setNegativeButton("Tutup", null)
+                .show()
+        }
+
         binding.btnProjekUas.setOnClickListener {
             val intent = Intent(this@MainActivity, loginActivity::class.java)
             startActivity(intent)

@@ -45,12 +45,11 @@ class KeranjangFragment : Fragment() {
                 Toast.makeText(requireContext(), "Keranjang masih kosong!", Toast.LENGTH_SHORT).show()
                 return@setOnClickListener
             }
-            Toast.makeText(requireContext(), "Pesanan berhasil dibuat!", Toast.LENGTH_SHORT).show()
 
-            parentFragmentManager.beginTransaction()
-                .replace(R.id.fragment_container, DetailTransaksiFragment())
-                .addToBackStack(null)
-                .commit()
+            val detail = DetailTransaksiFragment.dariKeranjang()
+            val pertama = CartManager.daftarKeranjang.first().produk
+            detail.requireArguments().putInt("GAMBAR_PRODUK", resolveProductImage(pertama.nama, pertama.gambarResId))
+            Supabase.checkout(this, it, detail, CartManager.daftarKeranjang.map { item -> item.copy() }, true)
         }
 
         tampilkanDaftarKeranjang()
@@ -115,7 +114,6 @@ class KeranjangFragment : Fragment() {
                 setPadding(28, 28, 28, 28)
             }
 
-            // Card pembungkus gambar agar sudutnya membulat rapi
             val imgCard = MaterialCardView(requireContext()).apply {
                 layoutParams = LinearLayout.LayoutParams(145, 145).apply { marginEnd = 26 }
                 radius = 24f
@@ -158,7 +156,6 @@ class KeranjangFragment : Fragment() {
             infoCol.addView(tvNama)
             infoCol.addView(tvHarga)
 
-            // Wadah Tombol [ - ]  jumlah  [ + ]
             val qtyBox = LinearLayout(requireContext()).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER_VERTICAL

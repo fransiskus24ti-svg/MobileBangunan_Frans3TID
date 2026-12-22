@@ -20,6 +20,8 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.FrnsMobile_Bangunan.R
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.text.NumberFormat
+import java.util.Locale
 
 class TransaksiFragment : Fragment() {
 
@@ -41,55 +43,19 @@ class TransaksiFragment : Fragment() {
         rvTransaksiList = view.findViewById(R.id.rvTransaksiList)
         val fabAdd = view.findViewById<FloatingActionButton>(R.id.fabAdd)
 
-        // 1. Setup Data Dummy + Gambar dari res/drawable
-        allData = listOf(
-            TransModel(
-                id = "TRX-20261010-001",
-                tanggal = "1 Okt 2026",
-                status = "Diproses",
-                namaProduk = "Semen Portland 50kg",
-                varian = "Tipe 1 PCC, 1 Sak",
-                qty = "x 100 Sak",
-                total = "Rp 75.000",
-                showFaktur = true,
-                warnaBg = "#E3F2FD",
-                warnaText = "#0D47A1",
-                gambarRes = R.drawable.semen // Sesuai file semen.jpg
-            ),
-            TransModel(
-                id = "TRX-20261010-004",
-                tanggal = "4 Okt 2026",
-                status = "Dikirim",
-                namaProduk = "Besi Beton Ulir D13 SNI Full",
-                varian = "Ulir 13mm x 12m",
-                qty = "x 80 Batang",
-                total = "Rp 750.000",
-                showFaktur = false,
-                warnaBg = "#F5F5F5",
-                warnaText = "#424242",
-                gambarRes = R.drawable.besi // Ganti ke R.drawable.kayu atau R.drawable.pipa jika file besi belum ada
-            ),
-            TransModel(
-                id = "TRX-20261010-042",
-                tanggal = "10 Okt 2026",
-                status = "Selesai",
-                namaProduk = "Cat Plafon Anti Bocor Waterproofing",
-                varian = "Warna Abu-abu, 4kg",
-                qty = "x 2 Kaleng",
-                total = "Rp 60.000",
-                showFaktur = true,
-                warnaBg = "#E8F5E9",
-                warnaText = "#2E7D32",
-                gambarRes = R.drawable.cat // Ganti ke R.drawable.keramik atau R.drawable.semenputih jika file cat belum ada
-            )
-        )
-
+        allData = emptyList()
         // 2. Setup RecyclerView
         adapter = TransAdapter(allData)
         rvTransaksiList.layoutManager = LinearLayoutManager(requireContext())
         rvTransaksiList.adapter = adapter
 
-        // Sembunyikan FAB saat scroll ke bawah
+        Supabase.run({ Supabase.history() }) { result ->
+            if (this.view !== view) return@run
+            result.onSuccess {
+                allData = it
+                filterData()
+            }.onFailure { Toast.makeText(requireContext(), Supabase.error(it), Toast.LENGTH_LONG).show() }
+        }
         rvTransaksiList.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(recyclerView: RecyclerView, dx: Int, dy: Int) {
                 if (dy > 10 && fabAdd.isShown) fabAdd.hide()
@@ -165,8 +131,25 @@ class TransaksiFragment : Fragment() {
         val showFaktur: Boolean,
         val warnaBg: String,
         val warnaText: String,
-        val gambarRes: Int
-    )
+        val gambarRes: Int,
+        val rincian: Bundle? = null
+    ) {
+        fun itemPesanan(): CartItemModel {
+            val jumlah = qty.replace(Regex("[^0-9]"), "").toIntOrNull()?.takeIf { it > 0 } ?: 1
+            val totalAngka = total.replace(Regex("[^0-9]"), "").toIntOrNull() ?: 0
+            val hargaSatuan = if (jumlah > 0) totalAngka / jumlah else totalAngka
+            val formatRupiah = NumberFormat.getNumberInstance(Locale("in", "ID"))
+
+            return CartItemModel(
+                produk = ProdukModel(
+                    nama = namaProduk,
+                    harga = "Rp ${formatRupiah.format(hargaSatuan)}",
+                    gambarResId = gambarRes
+                ),
+                jumlah = jumlah
+            )
+        }
+    }
 
     inner class TransAdapter(private var list: List<TransModel>) :
         RecyclerView.Adapter<TransAdapter.TransVH>() {
@@ -218,7 +201,7 @@ class TransaksiFragment : Fragment() {
 
                 // Tombol Detail
                 itemView.findViewById<MaterialButton>(R.id.btnDetail).setOnClickListener {
-                    val fragment = DetailTransaksiFragment()
+                    val fragment = DetailTransaksiFragment.dariRiwayat(data)
                     parentFragmentManager.beginTransaction()
                         .replace(R.id.fragment_container, fragment)
                         .addToBackStack(null)

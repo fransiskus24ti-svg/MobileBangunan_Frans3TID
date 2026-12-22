@@ -12,6 +12,7 @@ import android.view.ViewGroup
 import android.widget.EditText
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.fragment.app.Fragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -98,6 +99,12 @@ class ChatFragment : Fragment() {
 
         // 4. Setup Filter Pills
         setupFilterPills(view)
+        view.findViewById<View>(R.id.btnProfileChat).setOnClickListener {
+            parentFragmentManager.beginTransaction()
+                .replace(R.id.fragment_container, ProfilDeveloperFragment())
+                .addToBackStack(null)
+                .commit()
+        }
 
         // 5. Tombol Konsultasi B2B -> Langsung buka RuangChatFragment
         view.findViewById<View>(R.id.btnTanyaB2B).setOnClickListener {
@@ -111,6 +118,20 @@ class ChatFragment : Fragment() {
             view.findViewById<TextView>(R.id.chipBelumDibaca) to "Belum Dibaca",
             view.findViewById<TextView>(R.id.chipTeknis) to "Teknis"
         )
+
+        view.findViewById<View>(R.id.btnFilterChat).setOnClickListener {
+            AlertDialog.Builder(requireContext())
+                .setTitle("Filter percakapan")
+                .setSingleChoiceItems(
+                    pills.map { it.second }.toTypedArray(),
+                    pills.indexOfFirst { it.second == selectedFilter }
+                ) { dialog, index ->
+                    pills[index].first.performClick()
+                    dialog.dismiss()
+                }
+                .setNegativeButton("Batal", null)
+                .show()
+        }
 
         pills.forEach { (pillView, filterLabel) ->
             pillView.setOnClickListener {
@@ -128,6 +149,7 @@ class ChatFragment : Fragment() {
                 filterChatList()
             }
         }
+        pills.first { it.second == selectedFilter }.first.performClick()
     }
 
     private fun filterChatList() {

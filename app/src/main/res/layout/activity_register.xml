@@ -239,6 +239,7 @@
 
                     <com.google.android.material.textfield.TextInputEditText
                         android:id="@+id/etKonfirmasiPassword"
+                        android:imeOptions="actionDone"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:fontFamily="sans-serif"
@@ -247,6 +248,15 @@
                         android:textColor="#0F172A"
                         android:textSize="14sp" />
                 </com.google.android.material.textfield.TextInputLayout>
+
+                <TextView
+                    android:id="@+id/tvDaftarError"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:accessibilityLiveRegion="polite"
+                    android:textColor="#B42318"
+                    android:visibility="gone" />
 
                 <!-- TOMBOL DAFTAR UTAMA -->
                 <com.google.android.material.button.MaterialButton
@@ -272,7 +282,7 @@
                     android:layout_height="54dp"
                     android:layout_marginTop="10dp"
                     android:fontFamily="sans-serif-medium"
-                    android:text="Sign up with Google"
+                    android:text="Pilih email Google"
                     android:textAllCaps="false"
                     android:textColor="#0F172A"
                     android:textSize="14sp"
